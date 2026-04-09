@@ -108,7 +108,8 @@ public:
         }
         cout << "Elementy: ";
         for (int i = 0; i < rozmiar; i++) {
-            cout << tablica[i] << " ";
+            cout << tablica[i];
+            if (i < rozmiar - 1) cout << ", ";
         }
         cout << endl;
         cout << "Rozmiar: " << rozmiar << ", Pojemnosc: " << pojemnosc << endl;
