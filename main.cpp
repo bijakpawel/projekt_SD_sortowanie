@@ -29,37 +29,77 @@ void testyWydajnosciowe() {
 
     const int liczbaTestow = sizeof(TESTY) / sizeof(TESTY[0]);
 
+    std::ofstream dodajNaKoniec("wyniki/dodajNaKoniec.csv");
+    std::ofstream dodajNaPoczatek("wyniki/dodajNaPoczatek.csv");
+    std::ofstream dodajNaPozycji("wyniki/dodajNaPozycji.csv");
+    std::ofstream usunZKonca("wyniki/usunZKonca.csv");
+    std::ofstream usunZPoczatku("wyniki/usunZPoczatku.csv");
+    std::ofstream usunZPozycji("wyniki/usunZPozycji.csv");
+    std::ofstream wyszukaj("wyniki/wyszukaj.csv");
+
+    auto zapiszWynik = [&](std::ofstream& plik, int n, auto&& f1, auto&& f2, auto&& f3) {
+        plik << n << ","
+             << zmierzCzas(f1) << ","
+             << zmierzCzas(f2) << ","
+             << zmierzCzas(f3) << std::endl;
+    };
+
     for (int i = 0; i < liczbaTestow; i++) {
         int n = TESTY[i];
-        std::cout << "Test dla n = " << n << " elementow:" << endl;
+        std::cout << "Test " << n << " elementow..." << std::endl;
 
         TablicaDynamiczna td;
-        double czasTd = zmierzCzas([&]() {
-            for (int j = 0; j < n; j++) {
-                td.dodajNaKoniec(j);
-            }
-        });
-        std::cout << "Tablica dynamiczna: " << czasTd << " ns" << endl;
-
         ListaJednokierunkowa lj;
-        double czasLj = zmierzCzas([&]() {
-            for (int j = 0; j < n; j++) {
-                lj.dodajNaKoniec(j);
-            }
-        });
-        std::cout << "Lista jednokierunkowa: " << czasLj << " ns" << endl;
-
         ListaDwukierunkowa ld;
-        double czasLd = zmierzCzas([&]() {
-            for (int j = 0; j < n; j++) {
-                ld.dodajNaKoniec(j);
-            }
-        });
-        std::cout << "Lista dwukierunkowa: " << czasLd << " ns" << endl;
 
-        std::cout << "-----------------------------" << endl;
+        generujLiczby(n, LICZBY);
+        wypelnijStrukture(td, LICZBY, n);
+        wypelnijStrukture(lj, LICZBY, n);
+        wypelnijStrukture(ld, LICZBY, n);
 
+        zapiszWynik(dodajNaKoniec, n,
+            [&]() { td.dodajNaKoniec(42); },
+            [&]() { lj.dodajNaKoniec(42); },
+            [&]() { ld.dodajNaKoniec(42); });
+
+        zapiszWynik(dodajNaPoczatek, n,
+            [&]() { td.dodajNaPoczatek(42); },
+            [&]() { lj.dodajNaPoczatek(42); },
+            [&]() { ld.dodajNaPoczatek(42); });
+
+        zapiszWynik(dodajNaPozycji, n,
+            [&]() { td.dodajNaPozycji(0, 42); },
+            [&]() { lj.dodajNaPozycji(0, 42); },
+            [&]() { ld.dodajNaPozycji(0, 42); });
+
+        zapiszWynik(usunZKonca, n,
+            [&]() { td.usunZKonca(); },
+            [&]() { lj.usunZKonca(); },
+            [&]() { ld.usunZKonca(); });
+
+        zapiszWynik(usunZPoczatku, n,
+            [&]() { td.usunZPoczatku(); },
+            [&]() { lj.usunZPoczatku(); },
+            [&]() { ld.usunZPoczatku(); });
+
+        zapiszWynik(usunZPozycji, n,
+            [&]() { td.usunZPozycji(0); },
+            [&]() { lj.usunZPozycji(0); },
+            [&]() { ld.usunZPozycji(0); });
+
+        zapiszWynik(wyszukaj, n,
+            [&]() { td.wyszukaj(42); },
+            [&]() { lj.wyszukaj(42); },
+            [&]() { ld.wyszukaj(42); });
     }
+
+    dodajNaKoniec.close();
+    dodajNaPoczatek.close();
+    dodajNaPozycji.close();
+    usunZKonca.close();
+    usunZPoczatku.close();
+    usunZPozycji.close();
+    wyszukaj.close();
 }
 
 void obslugaTablicyDynamicznej() {
