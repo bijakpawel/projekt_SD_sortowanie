@@ -3,8 +3,8 @@
 #include <random>
 #include <chrono>
 
-void generujLiczby(int n) {
-    std::ofstream plik("liczby.txt");
+void generujLiczby(int n, const char* nazwaPliku = "liczby.txt") {
+    std::ofstream plik(nazwaPliku);
 
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -31,3 +31,26 @@ public:
         return czas.count();
     }
 };
+
+template <typename Struktura>
+void wypelnijStrukture(Struktura& struktura, const char* nazwaPliku, int n) {
+    ifstream plik(nazwaPliku);
+    if (!plik) {
+        cout << "Nie mozna otworzyc pliku!" << endl;
+        break;
+    }
+    for (int i = 0; i < n && !plik.eof(); i++) {
+        int wartosc;
+        plik >> wartosc;
+        struktura.dodajNaKoniec(wartosc);
+    }
+    plik.close();
+}
+
+template <typename Funkcja>
+double zmierzCzas(Funkcja operacja) {
+    Zegar zegar;
+    zegar.start();
+    operacja();
+    return zegar.stop();
+}

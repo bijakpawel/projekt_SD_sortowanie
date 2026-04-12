@@ -7,6 +7,8 @@
 
 using namespace std;
 
+const char* LICZBY = "liczby.txt";
+
 void menuOperacji(const string& nazwaStruktury) {
     cout << "\n--- " << nazwaStruktury << " ---" << endl;
     cout << "1. Dodaj na poczatek" << endl;
@@ -20,6 +22,11 @@ void menuOperacji(const string& nazwaStruktury) {
     cout << "9. zaladuj x liczb z pliku " << endl;
     cout << "0. Powrot do menu glownego" << endl;
     cout << "Wybierz opcje: ";
+}
+
+void testyWydajnosciowe() {
+    // Tutaj można zaimplementować testy wydajnościowe dla każdej struktury danych
+    // i zapisać wyniki do pliku CSV.
 }
 
 void obslugaTablicyDynamicznej() {
@@ -76,20 +83,10 @@ void obslugaTablicyDynamicznej() {
                     int n;
                     cout << "Podaj liczbe elementow do zaladowania z pliku: ";
                     cin >> n;
-                    generujLiczby(n); // Generuje liczby do pliku liczby.txt
-                    ifstream plik("liczby.txt");
-                    if (!plik) {
-                        cout << "Nie mozna otworzyc pliku!" << endl;
-                        break;
-                    }
-                    for (int i = 0; i < n && !plik.eof(); i++) {
-                        int wartosc;
-                        plik >> wartosc;
-                        td.dodajNaKoniec(wartosc);
-                    }
-                    plik.close();
-                }
-                break;
+                    generujLiczby(n, LICZBY); // Generuje liczby do pliku liczby.txt
+                    wypelnijStrukture(td, LICZBY, n);
+                } break;
+
             case 0:
                 break;
             default:
@@ -152,20 +149,9 @@ void obslugaListyJednokierunkowej() {
                     int n;
                     cout << "Podaj liczbe elementow do zaladowania z pliku: ";
                     cin >> n;
-                    generujLiczby(n); // Generuje liczby do pliku liczby.txt
-                    ifstream plik("liczby.txt");
-                    if (!plik) {
-                        cout << "Nie mozna otworzyc pliku!" << endl;
-                        break;
-                    }
-                    for (int i = 0; i < n && !plik.eof(); i++) {
-                        int wartosc;
-                        plik >> wartosc;
-                        lj.dodajNaKoniec(wartosc);
-                    }
-                    plik.close();
-                }
-                break;
+                    generujLiczby(n, LICZBY); // Generuje liczby do pliku liczby.txt
+                    wypelnijStrukture(lj, LICZBY, n);
+                }break;
             case 0:
                 break;
             default:
@@ -228,19 +214,9 @@ void obslugaListyDwukierunkowej() {
                     int n;
                     cout << "Podaj liczbe elementow do zaladowania z pliku: ";
                     cin >> n;
-                    generujLiczby(n); // Generuje liczby do pliku liczby.txt
-                    ifstream plik("liczby.txt");
-                    if (!plik) {
-                        cout << "Nie mozna otworzyc pliku!" << endl;
-                        break;
-                    }
-                    for (int i = 0; i < n && !plik.eof(); i++) {
-                        int wartosc;
-                        plik >> wartosc;
-                        ld.dodajNaKoniec(wartosc);
-                    }
-                    plik.close();
-                }
+                    generujLiczby(n, LICZBY); // Generuje liczby do pliku liczby.txt
+                    wypelnijStrukture(ld, LICZBY, n);
+                }break;
             case 0:
                 break;
             default:
@@ -253,9 +229,9 @@ int main() {
     
     Zegar zegar;
 
-    
+    char* daneDoCSV[] = {"Struktura", "Operacja", "Czas (ns)"};
 
-
+    unsigned int TESTY[] = {5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000};
 
     int wybor;
 
@@ -264,6 +240,7 @@ int main() {
         cout << "1. Tablica dynamiczna (ArrayList)" << endl;
         cout << "2. Lista jednokierunkowa (Singly Linked List)" << endl;
         cout << "3. Lista dwukierunkowa (Doubly Linked List)" << endl;
+        cout << "4. Testy wydajnosciowe" << endl;
         cout << "0. Wyjscie" << endl;
         cout << "Wybierz strukture: ";
         cin >> wybor;
@@ -278,6 +255,9 @@ int main() {
             case 3:
                 obslugaListyDwukierunkowej();
                 break;
+            case 4:
+                testyWydajnosciowe();
+                break;
             case 0:
                 cout << "Do widzenia!" << endl;
                 break;
@@ -286,9 +266,7 @@ int main() {
         }
     } while (wybor != 0);
  
-    generujLiczby(10000); // Generuje liczby do pliku liczby.txt
-
-    if(remove("liczby.txt") != 0) {
+    if(remove(LICZBY) != 0) {
         perror("Blad usuwania pliku");
     }
 
