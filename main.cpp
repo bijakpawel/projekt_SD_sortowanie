@@ -1,7 +1,9 @@
 #include <iostream>
+#include <cstdio>
 #include "lista_dynamiczna.h"
 #include "lista_jednokierunkowa.h"
 #include "lista_dwukierunkowa.h"
+#include "pomocnik.h"
 
 using namespace std;
 
@@ -191,6 +193,12 @@ void obslugaListyDwukierunkowej() {
 }
 
 int main() {
+    
+    Zegar zegar;
+
+    zegar.start();
+    generujLiczby(10000); // Generuje liczby do pliku liczby.txt
+
     int wybor;
 
     do {
@@ -220,5 +228,11 @@ int main() {
         }
     } while (wybor != 0);
 
+    if(remove("liczby.txt") != 0) {
+        perror("Blad usuwania pliku");
+    }
+
+    zegar.stop();
+    cout << "Czas wykonania programu: " << zegar.stop() << " sekund" << endl;
     return 0;
 }
