@@ -23,6 +23,20 @@ void menuOperacji(const string& nazwaStruktury) {
     std::cout << "Wybierz opcje: ";
 }
 
+template <typename Struktura, typename Operacja>
+double sredniCzasNaSpojnychDanych(const int x, Operacja operacja) {
+    const int powtorzen = 50;
+    double suma = 0.0;
+
+    for (int rep = 0; rep < powtorzen; rep++) {
+        Struktura struktura;
+        wypelnijStrukture(struktura, LICZBY, x);
+        suma += zmierzCzas([&]() { operacja(struktura); });
+    }
+
+    return suma / powtorzen;
+}
+
 void testyWydajnosciowe() {
 
     unsigned int TESTY[] = {5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000};
@@ -37,60 +51,59 @@ void testyWydajnosciowe() {
     std::ofstream usunZPozycji("wyniki/usunZPozycji.csv");
     std::ofstream wyszukaj("wyniki/wyszukaj.csv");
 
-    auto zapiszWynik = [&](std::ofstream& plik, int n, auto&& f1, auto&& f2, auto&& f3) {
-        plik << n << ","
-             << zmierzCzas(f1) << ","
-             << zmierzCzas(f2) << ","
-             << zmierzCzas(f3) << std::endl;
+    dodajNaKoniec << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+    dodajNaPoczatek << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+    dodajNaPozycji << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+    usunZKonca << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+    usunZPoczatku << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+    usunZPozycji << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+    wyszukaj << "n,TablicaDynamiczna_ns,ListaJednokierunkowa_ns,ListaDwukierunkowa_ns" << std::endl;
+
+    auto zapiszWynik = [&](std::ofstream& plik, int n, double t1, double t2, double t3) {
+        plik << n << "," << t1 << "," << t2 << "," << t3 << std::endl;
     };
 
     for (int i = 0; i < liczbaTestow; i++) {
         int n = TESTY[i];
         std::cout << "Test " << n << " elementow..." << std::endl;
 
-        TablicaDynamiczna td;
-        ListaJednokierunkowa lj;
-        ListaDwukierunkowa ld;
-
         generujLiczby(n, LICZBY);
-        wypelnijStrukture(td, LICZBY, n);
-        wypelnijStrukture(lj, LICZBY, n);
-        wypelnijStrukture(ld, LICZBY, n);
 
-        zapiszWynik(dodajNaKoniec, n,
-            [&]() { td.dodajNaKoniec(42); },
-            [&]() { lj.dodajNaKoniec(42); },
-            [&]() { ld.dodajNaKoniec(42); });
+        double tdDodajNaKoniec = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.dodajNaKoniec(42); });
+        double ljDodajNaKoniec = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.dodajNaKoniec(42); });
+        double ldDodajNaKoniec = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.dodajNaKoniec(42); });
 
-        zapiszWynik(dodajNaPoczatek, n,
-            [&]() { td.dodajNaPoczatek(42); },
-            [&]() { lj.dodajNaPoczatek(42); },
-            [&]() { ld.dodajNaPoczatek(42); });
+        double tdDodajNaPoczatek = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.dodajNaPoczatek(42); });
+        double ljDodajNaPoczatek = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.dodajNaPoczatek(42); });
+        double ldDodajNaPoczatek = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.dodajNaPoczatek(42); });
 
-        zapiszWynik(dodajNaPozycji, n,
-            [&]() { td.dodajNaPozycji(0, 42); },
-            [&]() { lj.dodajNaPozycji(0, 42); },
-            [&]() { ld.dodajNaPozycji(0, 42); });
+        double tdDodajNaPozycji = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.dodajNaPozycji(n/2, 42); });
+        double ljDodajNaPozycji = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.dodajNaPozycji(n/2, 42); });
+        double ldDodajNaPozycji = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.dodajNaPozycji(n/2, 42); });
 
-        zapiszWynik(usunZKonca, n,
-            [&]() { td.usunZKonca(); },
-            [&]() { lj.usunZKonca(); },
-            [&]() { ld.usunZKonca(); });
+        double tdUsunZKonca = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.usunZKonca(); });
+        double ljUsunZKonca = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.usunZKonca(); });
+        double ldUsunZKonca = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.usunZKonca(); });
 
-        zapiszWynik(usunZPoczatku, n,
-            [&]() { td.usunZPoczatku(); },
-            [&]() { lj.usunZPoczatku(); },
-            [&]() { ld.usunZPoczatku(); });
+        double tdUsunZPoczatku = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.usunZPoczatku(); });
+        double ljUsunZPoczatku = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.usunZPoczatku(); });
+        double ldUsunZPoczatku = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.usunZPoczatku(); });
 
-        zapiszWynik(usunZPozycji, n,
-            [&]() { td.usunZPozycji(0); },
-            [&]() { lj.usunZPozycji(0); },
-            [&]() { ld.usunZPozycji(0); });
+        double tdUsunZPozycji = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.usunZPozycji(n/2); });
+        double ljUsunZPozycji = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.usunZPozycji(n/2); });
+        double ldUsunZPozycji = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.usunZPozycji(n/2); });
 
-        zapiszWynik(wyszukaj, n,
-            [&]() { td.wyszukaj(42); },
-            [&]() { lj.wyszukaj(42); },
-            [&]() { ld.wyszukaj(42); });
+        double tdWyszukaj = sredniCzasNaSpojnychDanych<TablicaDynamiczna>(n, [&](TablicaDynamiczna& s) { s.wyszukaj(42); });
+        double ljWyszukaj = sredniCzasNaSpojnychDanych<ListaJednokierunkowa>(n, [&](ListaJednokierunkowa& s) { s.wyszukaj(42); });
+        double ldWyszukaj = sredniCzasNaSpojnychDanych<ListaDwukierunkowa>(n, [&](ListaDwukierunkowa& s) { s.wyszukaj(42); });
+
+        zapiszWynik(dodajNaKoniec, n, tdDodajNaKoniec, ljDodajNaKoniec, ldDodajNaKoniec);
+        zapiszWynik(dodajNaPoczatek, n, tdDodajNaPoczatek, ljDodajNaPoczatek, ldDodajNaPoczatek);
+        zapiszWynik(dodajNaPozycji, n, tdDodajNaPozycji, ljDodajNaPozycji, ldDodajNaPozycji);
+        zapiszWynik(usunZKonca, n, tdUsunZKonca, ljUsunZKonca, ldUsunZKonca);
+        zapiszWynik(usunZPoczatku, n, tdUsunZPoczatku, ljUsunZPoczatku, ldUsunZPoczatku);
+        zapiszWynik(usunZPozycji, n, tdUsunZPozycji, ljUsunZPozycji, ldUsunZPozycji);
+        zapiszWynik(wyszukaj, n, tdWyszukaj, ljWyszukaj, ldWyszukaj);
     }
 
     dodajNaKoniec.close();

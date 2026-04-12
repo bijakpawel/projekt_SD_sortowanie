@@ -2,6 +2,7 @@
 #include <fstream>
 #include <random>
 #include <chrono>
+#include <vector>
 
 void generujLiczby(int n, const char* nazwaPliku = "liczby.txt") {
     std::ofstream plik(nazwaPliku);
@@ -25,7 +26,7 @@ public:
         moment_start = std::chrono::steady_clock::now();
     }
 
-    double stop() {
+    std::chrono::nanoseconds::rep stop() {
         auto moment_stop = std::chrono::steady_clock::now();
         auto czas = std::chrono::duration_cast<std::chrono::nanoseconds>(moment_stop - moment_start);
         return czas.count();
@@ -53,5 +54,5 @@ double zmierzCzas(Funkcja operacja) {
     Zegar zegar;
     zegar.start();
     operacja();
-    return zegar.stop();
+    return static_cast<double>(zegar.stop());
 }
