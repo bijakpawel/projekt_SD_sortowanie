@@ -17,6 +17,7 @@ void menuOperacji(const string& nazwaStruktury) {
     cout << "6. Usun z pozycji" << endl;
     cout << "7. Wyszukaj element" << endl;
     cout << "8. Wyswietl" << endl;
+    cout << "9. zaladuj x liczb z pliku " << endl;
     cout << "0. Powrot do menu glownego" << endl;
     cout << "Wybierz opcje: ";
 }
@@ -69,6 +70,25 @@ void obslugaTablicyDynamicznej() {
                 break;
             case 8:
                 td.wyswietl();
+                break;
+            case 9:
+                {
+                    int n;
+                    cout << "Podaj liczbe elementow do zaladowania z pliku: ";
+                    cin >> n;
+                    generujLiczby(n); // Generuje liczby do pliku liczby.txt
+                    ifstream plik("liczby.txt");
+                    if (!plik) {
+                        cout << "Nie mozna otworzyc pliku!" << endl;
+                        break;
+                    }
+                    for (int i = 0; i < n && !plik.eof(); i++) {
+                        int wartosc;
+                        plik >> wartosc;
+                        td.dodajNaKoniec(wartosc);
+                    }
+                    plik.close();
+                }
                 break;
             case 0:
                 break;
@@ -127,6 +147,25 @@ void obslugaListyJednokierunkowej() {
             case 8:
                 lj.wyswietl();
                 break;
+            case 9:
+                {
+                    int n;
+                    cout << "Podaj liczbe elementow do zaladowania z pliku: ";
+                    cin >> n;
+                    generujLiczby(n); // Generuje liczby do pliku liczby.txt
+                    ifstream plik("liczby.txt");
+                    if (!plik) {
+                        cout << "Nie mozna otworzyc pliku!" << endl;
+                        break;
+                    }
+                    for (int i = 0; i < n && !plik.eof(); i++) {
+                        int wartosc;
+                        plik >> wartosc;
+                        lj.dodajNaKoniec(wartosc);
+                    }
+                    plik.close();
+                }
+                break;
             case 0:
                 break;
             default:
@@ -184,6 +223,24 @@ void obslugaListyDwukierunkowej() {
             case 8:
                 ld.wyswietl();
                 break;
+            case 9:
+                {
+                    int n;
+                    cout << "Podaj liczbe elementow do zaladowania z pliku: ";
+                    cin >> n;
+                    generujLiczby(n); // Generuje liczby do pliku liczby.txt
+                    ifstream plik("liczby.txt");
+                    if (!plik) {
+                        cout << "Nie mozna otworzyc pliku!" << endl;
+                        break;
+                    }
+                    for (int i = 0; i < n && !plik.eof(); i++) {
+                        int wartosc;
+                        plik >> wartosc;
+                        ld.dodajNaKoniec(wartosc);
+                    }
+                    plik.close();
+                }
             case 0:
                 break;
             default:
@@ -196,8 +253,9 @@ int main() {
     
     Zegar zegar;
 
-    zegar.start();
-    generujLiczby(10000); // Generuje liczby do pliku liczby.txt
+    
+
+
 
     int wybor;
 
@@ -227,12 +285,12 @@ int main() {
                 cout << "Nieprawidlowa opcja!" << endl;
         }
     } while (wybor != 0);
+ 
+    generujLiczby(10000); // Generuje liczby do pliku liczby.txt
 
     if(remove("liczby.txt") != 0) {
         perror("Blad usuwania pliku");
     }
 
-    zegar.stop();
-    cout << "Czas wykonania programu: " << zegar.stop() << " sekund" << endl;
     return 0;
 }

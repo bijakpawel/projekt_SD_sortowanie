@@ -11,7 +11,7 @@ void generujLiczby(int n) {
     std::uniform_int_distribution<> dist(-1000, 1000);
 
     for (int i = 0; i < n; i++) {
-        plik << dist(gen) << " ";
+        plik << dist(gen) << "\n";
     }
 
     plik.close();
