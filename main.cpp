@@ -1,4 +1,3 @@
-#include <iostream>
 #include <cstdio>
 #include "lista_dynamiczna.h"
 #include "lista_jednokierunkowa.h"
@@ -10,23 +9,57 @@ using namespace std;
 const char* LICZBY = "liczby.txt";
 
 void menuOperacji(const string& nazwaStruktury) {
-    cout << "\n--- " << nazwaStruktury << " ---" << endl;
-    cout << "1. Dodaj na poczatek" << endl;
-    cout << "2. Dodaj na koniec" << endl;
-    cout << "3. Dodaj na pozycji" << endl;
-    cout << "4. Usun z poczatku" << endl;
-    cout << "5. Usun z konca" << endl;
-    cout << "6. Usun z pozycji" << endl;
-    cout << "7. Wyszukaj element" << endl;
-    cout << "8. Wyswietl" << endl;
-    cout << "9. zaladuj x liczb z pliku " << endl;
-    cout << "0. Powrot do menu glownego" << endl;
-    cout << "Wybierz opcje: ";
+    std::cout << "\n--- " << nazwaStruktury << " ---" << endl;
+    std::cout << "1. Dodaj na poczatek" << endl;
+    std::cout << "2. Dodaj na koniec" << endl;
+    std::cout << "3. Dodaj na pozycji" << endl;
+    std::cout << "4. Usun z poczatku" << endl;
+    std::cout << "5. Usun z konca" << endl;
+    std::cout << "6. Usun z pozycji" << endl;
+    std::cout << "7. Wyszukaj element" << endl;
+    std::cout << "8. Wyswietl" << endl;
+    std::cout << "9. zaladuj x liczb z pliku " << endl;
+    std::cout << "0. Powrot do menu glownego" << endl;
+    std::cout << "Wybierz opcje: ";
 }
 
 void testyWydajnosciowe() {
-    // Tutaj można zaimplementować testy wydajnościowe dla każdej struktury danych
-    // i zapisać wyniki do pliku CSV.
+
+    unsigned int TESTY[] = {5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000};
+
+    const int liczbaTestow = sizeof(TESTY) / sizeof(TESTY[0]);
+
+    for (int i = 0; i < liczbaTestow; i++) {
+        int n = TESTY[i];
+        std::cout << "Test dla n = " << n << " elementow:" << endl;
+
+        TablicaDynamiczna td;
+        double czasTd = zmierzCzas([&]() {
+            for (int j = 0; j < n; j++) {
+                td.dodajNaKoniec(j);
+            }
+        });
+        std::cout << "Tablica dynamiczna: " << czasTd << " ns" << endl;
+
+        ListaJednokierunkowa lj;
+        double czasLj = zmierzCzas([&]() {
+            for (int j = 0; j < n; j++) {
+                lj.dodajNaKoniec(j);
+            }
+        });
+        std::cout << "Lista jednokierunkowa: " << czasLj << " ns" << endl;
+
+        ListaDwukierunkowa ld;
+        double czasLd = zmierzCzas([&]() {
+            for (int j = 0; j < n; j++) {
+                ld.dodajNaKoniec(j);
+            }
+        });
+        std::cout << "Lista dwukierunkowa: " << czasLd << " ns" << endl;
+
+        std::cout << "-----------------------------" << endl;
+
+    }
 }
 
 void obslugaTablicyDynamicznej() {
@@ -35,24 +68,24 @@ void obslugaTablicyDynamicznej() {
 
     do {
         menuOperacji("Tablica dynamiczna");
-        cin >> wybor;
+        std::cin >> wybor;
 
         switch (wybor) {
             case 1:
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 td.dodajNaPoczatek(wartosc);
                 break;
             case 2:
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 td.dodajNaKoniec(wartosc);
                 break;
             case 3:
-                cout << "Podaj indeks: ";
-                cin >> index;
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj indeks: ";
+                std::cin >> index;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 td.dodajNaPozycji(index, wartosc);
                 break;
             case 4:
@@ -62,18 +95,18 @@ void obslugaTablicyDynamicznej() {
                 td.usunZKonca();
                 break;
             case 6:
-                cout << "Podaj indeks: ";
-                cin >> index;
+                std::cout << "Podaj indeks: ";
+                std::cin >> index;
                 td.usunZPozycji(index);
                 break;
             case 7:
-                cout << "Podaj wartosc do wyszukania: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc do wyszukania: ";
+                std::cin >> wartosc;
                 index = td.wyszukaj(wartosc);
                 if (index != -1)
-                    cout << "Znaleziono na pozycji: " << index << endl;
+                    std::cout << "Znaleziono na pozycji: " << index << std::endl;
                 else
-                    cout << "Nie znaleziono elementu." << endl;
+                    std::cout << "Nie znaleziono elementu." << std::endl;
                 break;
             case 8:
                 td.wyswietl();
@@ -81,8 +114,8 @@ void obslugaTablicyDynamicznej() {
             case 9:
                 {
                     int n;
-                    cout << "Podaj liczbe elementow do zaladowania z pliku: ";
-                    cin >> n;
+                    std::cout << "Podaj liczbe elementow do zaladowania z pliku: ";
+                    std::cin >> n;
                     generujLiczby(n, LICZBY); // Generuje liczby do pliku liczby.txt
                     wypelnijStrukture(td, LICZBY, n);
                 } break;
@@ -90,7 +123,7 @@ void obslugaTablicyDynamicznej() {
             case 0:
                 break;
             default:
-                cout << "Nieprawidlowa opcja!" << endl;
+                std::cout << "Nieprawidlowa opcja!" << std::endl;
         }
     } while (wybor != 0);
 }
@@ -101,24 +134,24 @@ void obslugaListyJednokierunkowej() {
 
     do {
         menuOperacji("Lista jednokierunkowa");
-        cin >> wybor;
+        std::cin >> wybor;
 
         switch (wybor) {
             case 1:
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 lj.dodajNaPoczatek(wartosc);
                 break;
             case 2:
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 lj.dodajNaKoniec(wartosc);
                 break;
             case 3:
-                cout << "Podaj indeks: ";
-                cin >> index;
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj indeks: ";
+                std::cin >> index;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 lj.dodajNaPozycji(index, wartosc);
                 break;
             case 4:
@@ -128,18 +161,18 @@ void obslugaListyJednokierunkowej() {
                 lj.usunZKonca();
                 break;
             case 6:
-                cout << "Podaj indeks: ";
-                cin >> index;
+                std::cout << "Podaj indeks: ";
+                std::cin >> index;
                 lj.usunZPozycji(index);
                 break;
             case 7:
-                cout << "Podaj wartosc do wyszukania: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc do wyszukania: ";
+                std::cin >> wartosc;
                 index = lj.wyszukaj(wartosc);
                 if (index != -1)
-                    cout << "Znaleziono na pozycji: " << index << endl;
+                    std::cout << "Znaleziono na pozycji: " << index << std::endl;
                 else
-                    cout << "Nie znaleziono elementu." << endl;
+                    std::cout << "Nie znaleziono elementu." << std::endl;
                 break;
             case 8:
                 lj.wyswietl();
@@ -147,15 +180,15 @@ void obslugaListyJednokierunkowej() {
             case 9:
                 {
                     int n;
-                    cout << "Podaj liczbe elementow do zaladowania z pliku: ";
-                    cin >> n;
+                    std::cout << "Podaj liczbe elementow do zaladowania z pliku: ";
+                    std::cin >> n;
                     generujLiczby(n, LICZBY); // Generuje liczby do pliku liczby.txt
                     wypelnijStrukture(lj, LICZBY, n);
                 }break;
             case 0:
                 break;
             default:
-                cout << "Nieprawidlowa opcja!" << endl;
+                std::cout << "Nieprawidlowa opcja!" << std::endl;
         }
     } while (wybor != 0);
 }
@@ -166,24 +199,24 @@ void obslugaListyDwukierunkowej() {
 
     do {
         menuOperacji("Lista dwukierunkowa");
-        cin >> wybor;
+        std::cin >> wybor;
 
         switch (wybor) {
             case 1:
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 ld.dodajNaPoczatek(wartosc);
                 break;
             case 2:
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 ld.dodajNaKoniec(wartosc);
                 break;
             case 3:
-                cout << "Podaj indeks: ";
-                cin >> index;
-                cout << "Podaj wartosc: ";
-                cin >> wartosc;
+                std::cout << "Podaj indeks: ";
+                std::cin >> index;
+                std::cout << "Podaj wartosc: ";
+                std::cin >> wartosc;
                 ld.dodajNaPozycji(index, wartosc);
                 break;
             case 4:
@@ -193,18 +226,18 @@ void obslugaListyDwukierunkowej() {
                 ld.usunZKonca();
                 break;
             case 6:
-                cout << "Podaj indeks: ";
-                cin >> index;
+                std::cout << "Podaj indeks: ";
+                std::cin >> index;
                 ld.usunZPozycji(index);
                 break;
             case 7:
-                cout << "Podaj wartosc do wyszukania: ";
-                cin >> wartosc;
+                std::cout << "Podaj wartosc do wyszukania: ";
+                std::cin >> wartosc;
                 index = ld.wyszukaj(wartosc);
                 if (index != -1)
-                    cout << "Znaleziono na pozycji: " << index << endl;
+                    std::cout << "Znaleziono na pozycji: " << index << std::endl;
                 else
-                    cout << "Nie znaleziono elementu." << endl;
+                    std::cout << "Nie znaleziono elementu." << std::endl;
                 break;
             case 8:
                 ld.wyswietl();
@@ -212,38 +245,33 @@ void obslugaListyDwukierunkowej() {
             case 9:
                 {
                     int n;
-                    cout << "Podaj liczbe elementow do zaladowania z pliku: ";
-                    cin >> n;
+                    std::cout << "Podaj liczbe elementow do zaladowania z pliku: ";
+                    std::cin >> n;
                     generujLiczby(n, LICZBY); // Generuje liczby do pliku liczby.txt
                     wypelnijStrukture(ld, LICZBY, n);
                 }break;
             case 0:
                 break;
             default:
-                cout << "Nieprawidlowa opcja!" << endl;
+                std::cout << "Nieprawidlowa opcja!" << std::endl;
         }
     } while (wybor != 0);
 }
 
 int main() {
+
     
-    Zegar zegar;
-
-    char* daneDoCSV[] = {"Struktura", "Operacja", "Czas (ns)"};
-
-    unsigned int TESTY[] = {5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000};
-
     int wybor;
 
     do {
-        cout << "\n===== MENU GLOWNE =====" << endl;
-        cout << "1. Tablica dynamiczna (ArrayList)" << endl;
-        cout << "2. Lista jednokierunkowa (Singly Linked List)" << endl;
-        cout << "3. Lista dwukierunkowa (Doubly Linked List)" << endl;
-        cout << "4. Testy wydajnosciowe" << endl;
-        cout << "0. Wyjscie" << endl;
-        cout << "Wybierz strukture: ";
-        cin >> wybor;
+        std::cout << "\n===== MENU GLOWNE =====" << std::endl;
+        std::cout << "1. Tablica dynamiczna (ArrayList)" << std::endl;
+        std::cout << "2. Lista jednokierunkowa (Singly Linked List)" << std::endl;
+        std::cout << "3. Lista dwukierunkowa (Doubly Linked List)" << std::endl;
+        std::cout << "4. Testy wydajnosciowe" << std::endl;
+        std::cout << "0. Wyjscie" << std::endl;
+        std::cout << "Wybierz strukture: ";
+        std::cin >> wybor;
 
         switch (wybor) {
             case 1:
@@ -259,10 +287,10 @@ int main() {
                 testyWydajnosciowe();
                 break;
             case 0:
-                cout << "Do widzenia!" << endl;
+                std::cout << "Do widzenia!" << std::endl;
                 break;
             default:
-                cout << "Nieprawidlowa opcja!" << endl;
+                std::cout << "Nieprawidlowa opcja!" << std::endl;
         }
     } while (wybor != 0);
  

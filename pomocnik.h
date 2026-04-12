@@ -33,11 +33,12 @@ public:
 };
 
 template <typename Struktura>
+
 void wypelnijStrukture(Struktura& struktura, const char* nazwaPliku, int n) {
-    ifstream plik(nazwaPliku);
+    std::ifstream plik(nazwaPliku);
     if (!plik) {
-        cout << "Nie mozna otworzyc pliku!" << endl;
-        break;
+        std::cout << "Nie mozna otworzyc pliku!" << std::endl;
+        return;
     }
     for (int i = 0; i < n && !plik.eof(); i++) {
         int wartosc;
